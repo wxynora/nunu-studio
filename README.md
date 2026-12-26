@@ -1,6 +1,6 @@
 # Nunu · 努努布偶
 
-用一份 JSON 配方做一只日系短绒布偶。可以剪刘海、叠发片、换绣线、搭衣服，再把娃装进透明窗小包。也可以让两只娃牵手，做成能拎起来晃一晃的离线网页。
+用一份 JSON 配方做一只日系短绒布偶。可以剪刘海、叠发片、换绣线、搭衣服、戴眼镜和发夹，再把娃装进透明窗小包。也可以让两只娃牵手，做成能拎起来晃一晃的离线网页。
 
 Nunu 用 Python 在本地绘制。安装依赖后，生成作品无需联网、模型密钥或 GPU。
 
@@ -19,7 +19,7 @@ Windows PowerShell 可用 `py -3 -m venv .venv` 创建环境，再用 `.\\.venv\
 
 打开 `output/apricot.png`。想试自己的配色，复制 [first.json](examples/first.json)，改掉 `hair`、`eyes` 和 `out`。重复使用相同文件名时，请换个输出目录，已有作品会保留。
 
-## 四份可改的配方
+## 五份可改的配方
 
 | 配方 | 这次可以试什么 | 成品 |
 | --- | --- | --- |
@@ -27,14 +27,16 @@ Windows PowerShell 可用 `py -3 -m venv .venv` 创建环境，再用 `.\\.venv\
 | [lift.json](examples/lift.json) | 双马尾和发束绣，拎起时手脚跟着晃 | GIF 和可拖动 HTML |
 | [pair.json](examples/pair.json) | 给两只娃分别选衣服，把牵手换成贴贴或碰头 | 双人 HTML |
 | [bags.json](examples/bags.json) | 草莓被小窝、兔耳抽绳袋、带徽章的小书包 | 三张单娃 PNG |
+| [clips.json](examples/clips.json) | 哭哭眼镜、毛绒小熊、果冻花夹和饼干小鱼 | 三张单娃 PNG |
 
 ```sh
 python scripts/create.py examples/lift.json -o output
 python scripts/create.py examples/pair.json -o output
 python scripts/create.py examples/bags.json -o output
+python scripts/create.py examples/clips.json -o output
 ```
 
-配方可写一个对象或一组对象。扩展名决定输出格式。娃包只支持单只静图。更多表情、发片坐标、衣服叠穿和颜色参数见[完整手册](references/design.md)。
+配方可写一个对象或一组对象。扩展名决定输出格式。娃包只支持单只静图。更多表情、眼镜、发夹、发片坐标、衣服叠穿和颜色参数见[完整手册](references/design.md)。
 
 ## 作为 Agent Skill 使用
 

@@ -31,7 +31,8 @@ out 的后缀决定成品。已有同名文件时请换新名字。
 | mouth 嘴型 | 见下表 |
 | outfit 整套衣服 | 见下表 |
 | hat 帽子 | auto 跟着套装，none 不戴，或单独选 bear、bunny、cat、frog、deer、duck、mouse、santa、strawberry |
-| pin 发饰 | star、bow、none。戴帽子时不画 |
+| pin 发夹 | star、bow、none，或见「眼镜和发夹」。戴帽子时不画 |
+| glasses 眼镜 | none（默认）、round、square、cat、heart、half、lower、lower_square、tears，见「眼镜和发夹」 |
 | strap 挂绳 | loop 头顶小布环（默认）、none 不要。挂包用的长挂绳：beads 珠串、braid 编织绳、ribbon 缎带蝴蝶结、chain 金属链、clasp 皮带扣。长挂绳默认跟 accent，chain 默认金色，strap_color 单独换颜色。选了长挂绳，画面会往上加高，娃娃大小不变 |
 | shoes 鞋 | auto、strap 搭扣鞋、sneaker 运动鞋、socks 条纹袜、paws 毛绒爪、boots 毛边靴 |
 | expression 表情 | 名字或颜文字，见下表 |
@@ -94,6 +95,38 @@ pair 填两只的设计，左边在前，together 选动作。pair 外面写的�
 | bump | 碰头，默认都闭着眼 |
 
 写了 expression 或 lids 就用你写的。贴贴和碰头头顶有颗小爱心，heart 填 false 去掉。两只的画面是横的，PNG 默认宽 1000，GIF 建议 560。拎起时两只一起晃，牵着的手不会松开。网页里拖动也一样。
+
+## 眼镜和发夹
+
+```json
+[
+  {"kind":"nunu","out":"tears.png","glasses":"tears","brows":"worried","mouth":"wobble","pin":["cherry","ribbon"]},
+  {"kind":"nunu","out":"clips.png","glasses":"lower","tear":"both","glasses_color":"#8a5f56",
+   "pin":[{"kind":"snap","color":"#9db4d8"},{"kind":"fluff_bear","at":[170,190],"size":1.2,"turn":-20}]}
+]
+```
+
+| glasses | 样子 |
+| --- | --- |
+| round、square、cat、heart | 圆框、方框、猫眼框、爱心框 |
+| half | 金色上半框，下面一圈细边 |
+| lower、lower_square | 只有下半框，圆底或方底 |
+| tears 哭哭眼镜 | 黑色圆框，画面右边的镜框鼓出一颗小泪滴 |
+
+tear 让镜框线鼓出泪滴，填 left、right、both 或 none，方向按画面算，除爱心框外都能用。glasses_color 换镜框颜色。镜框跟着 eye 里的眼睛大小和间距走，也能和帽子一起戴。
+
+| pin | 样子 |
+| --- | --- |
+| fluff_bear、fluff_lamb、fluff_cat、fluff_pig | 毛绒小熊、小羊、奶牛猫、小猪 |
+| bar_bunny、bar_chick、bar_lemon | 长条亮面夹，兔子、小鸡、柠檬 |
+| jelly_flower、jelly_heart、jelly_drops、orange | 半透明果冻夹，小花、爱心、三支水滴、橙子片 |
+| cookie_paw、cookie_fish | 饼干猫爪、饼干小鱼 |
+| patch_icecream、patch_candy、patch_cloud | 刺绣贴，冰淇淋、糖果、彩虹云 |
+| crochet、gingham、buttons、button_snap | 钩针花、格子花边夹、彩色纽扣、布扣波点夹 |
+| snap、pearl、cherry、strawberry、mushroom | 一对 BB 夹、珍珠夹、樱桃、草莓、蘑菇 |
+| star、bow、ribbon | 星星、小蝴蝶结、带飘带的大蝴蝶结 |
+
+pin 用数组可以戴几个，依次放在画面右边、左边、右上、左上。想自己摆就写对象：at 是纸样坐标，size 是倍数，turn 是顺时针角度，color 换主色。
 
 ## 装进娃包
 

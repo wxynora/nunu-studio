@@ -11,6 +11,7 @@ from locks import fringe, hairline, back_hair
 import wardrobe
 import costume
 import straps
+import trinkets
 from embroidery import embroider
 from PIL import Image, ImageChops, ImageColor, ImageDraw, ImageFilter
 from scipy.ndimage import gaussian_filter, distance_transform_edt
@@ -32,7 +33,7 @@ DEFAULT = dict(hair="#b64e70", eyes="#8c5a78", skin="#ffe9de", jacket="#455473",
                pin="bow", mouth="o", outfit="skirt", seed=14, pieces=None, hair_stitch="soft", thread_color=None,
                eye_shape="round", brows="auto", crease="auto", clothes=None, eye=None, expression="neutral",
                lids="open", sparkle="dot", tears=False, blush="soft",
-               prop="none", hat="auto", hat_color=None, strap="loop", strap_color=None, shoes="auto", shoe_color=None, socks="#fff3e2")
+               prop="none", hat="auto", hat_color=None, strap="loop", strap_color=None, glasses="none", glasses_color=None, tear="auto", shoes="auto", shoe_color=None, socks="#fff3e2")
 SILVER = dict(hair="#c3bfd6", eyes="#9b86cf", jacket="#8f8abf", accent="#e7b45e",
               skirt="#5f5a80", bangs="side", cut="short", pin="star", eye_shape=None, mouth=None, outfit="shorts")
 
@@ -241,7 +242,7 @@ KAOMOJI = {"•́.•̀": "pitiful", "´•.•`": "pitiful", "•3•": "kiss",
            "^_^": "laugh", "-_-": "sleep", "•^•": "sulk", "•︿•": "sulk", "•ω•": "kitty"}
 
 
-def face(f, back, hair, skin, eyes, bangs, cut, ties, pin, mouth, accent, pieces, eye_shape, brows, crease, eye, lids, sparkle, tears, blush, hat, hat_color):
+def face(f, back, hair, skin, eyes, bangs, cut, ties, pin, mouth, accent, pieces, eye_shape, brows, crease, eye, lids, sparkle, tears, blush, hat, hat_color, glasses, glasses_color, tear):
     patch, line = f.patch, f.line
     f.rosy=flush(skin)
     hooded=hat in costume.HOODS
@@ -343,19 +344,21 @@ def face(f, back, hair, skin, eyes, bangs, cut, ties, pin, mouth, accent, pieces
     if hat=='none' and f.strap!='loop':
         costume.loop(f,hair,tint,300,crown)
     costume.wear(f,hat,hat_color,costume.COSTUMES[hat]["accent"] if hat in costume.COSTUMES else accent,tint)
-    if hat!='none':
-        return
-    if pin=='star':
-        patch([(446+math.sin(i*math.pi/5)*r,221-math.cos(i*math.pi/5)*r)
-               for i,r in enumerate([25,12]*5)],'#ffda89',3,True)
-    elif pin=='bow':
-        for s in (-1,1):
-            f.panel([(446,226),(446+s*12,226),(443+s*18,255),
-                     (444+s*10,249),(442+s*5,253)],'#edc6ac',2)
-            patch([(446,226),(446+s*27,212+s*6),(446+s*31,227+s*6),
-                   (446+s*25,238+s*6)],'#ffe1c6',5)
-            line([(446,226),(446+s*20,225+s*4)],'#dca98e',1.4)
-        patch((446,226,8,9),accent,3,True)
+    if hat=='none':
+        def classic(pin):
+            if pin=='star':
+                patch([(446+math.sin(i*math.pi/5)*r,221-math.cos(i*math.pi/5)*r)
+                       for i,r in enumerate([25,12]*5)],'#ffda89',3,True)
+            elif pin=='bow':
+                for s in (-1,1):
+                    f.panel([(446,226),(446+s*12,226),(443+s*18,255),
+                             (444+s*10,249),(442+s*5,253)],'#edc6ac',2)
+                    patch([(446,226),(446+s*27,212+s*6),(446+s*31,227+s*6),
+                           (446+s*25,238+s*6)],'#ffe1c6',5)
+                    line([(446,226),(446+s*20,225+s*4)],'#dca98e',1.4)
+                patch((446,226,8,9),accent,3,True)
+        trinkets.wear(f,trinkets.clips(pin),accent,tint,classic)
+    trinkets.glasses(f,glasses,glasses_color,tear,eye,tint)
 
 
 def prop(f, kind):
@@ -420,6 +423,9 @@ def puppet(**design):
     if c["cut"]=="auto":
         # Tied hair is gathered up, unless only its top half is.
         c["cut"]="up" if c["tie"] not in (None,"none","half") else "long"
+    trinkets.clips(c["pin"])
+    if c["glasses"]=="heart" and c["tear"] not in ("auto","none"):
+        raise ValueError("爱心镜框没有泪滴，tear 换别的镜框用")
     locks.cut_shape(c["cut"])
     locks.cut_edge(c["bangs"])
     if c["thread_color"] is not None:
@@ -427,7 +433,7 @@ def puppet(**design):
         if not isinstance(color,str) or not color.startswith("#") or len(color) not in (4,7):
             raise ValueError("thread_color 请填 #RGB 或 #RRGGBB")
         ImageColor.getrgb(color)
-    for key, choices in dict(hair_stitch=("none","soft","satin"),pin=('star','bow','none'),
+    for key, choices in dict(hair_stitch=("none","soft","satin"),glasses=trinkets.GLASSES, tear=trinkets.TEARS,
                              eye_shape=('round','flat'), brows=('auto','none','arc','straight','angled','worried','tiny','pleading'),
                              crease=('auto','none','short','arc','parallel'),
                              shoes=('auto','strap','sneaker','socks','paws','boots'), hat=costume.HATS, strap=costume.STRAPS,
@@ -495,7 +501,7 @@ def puppet(**design):
             back.rng=np.random.default_rng(c["seed"])
             f.rng=np.random.default_rng(c["seed"])
             f.strap=c["strap"]
-            face(f,back,ties=ties,**{k:c[k] for k in ('hair','skin','eyes','bangs','cut','pin','mouth','accent','pieces','eye_shape','brows','crease','eye','lids','sparkle','tears','blush','hat','hat_color')})
+            face(f,back,ties=ties,**{k:c[k] for k in ('hair','skin','eyes','bangs','cut','pin','mouth','accent','pieces','eye_shape','brows','crease','eye','lids','sparkle','tears','blush','hat','hat_color','glasses','glasses_color','tear')})
         layers[part]=f.page
         if part=="head":
             crown=getattr(f,"hook",None)

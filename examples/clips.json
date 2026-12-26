@@ -1,0 +1,5 @@
+[
+  {"out":"teary.png","glasses":"tears","brows":"worried","mouth":"wobble","hair":"#e8cd92","bangs":"air","tie":"twin","pin":["fluff_bear","crochet"],"outfit":"sailor"},
+  {"out":"jelly.png","hair":"#7a5a50","bangs":"side","cut":"wavy","mouth":"cat","pin":["jelly_flower","gingham"],"outfit":"blouse"},
+  {"out":"cookie.png","hair":"#d98aa5","bangs":"m","cut":"short","glasses":"lower","tear":"both","pin":["cookie_fish",{"kind":"cookie_paw","turn":-10}],"outfit":"tee"}
+]
