@@ -58,6 +58,6 @@ nunu.render("my-doll.png", **(nunu.SILVER | {"outfit": "bear", "mouth": "cat"}))
 
 ## 来源和许可
 
-从 [xiaoji-workstation 的努努模块](https://github.com/wxynora/xiaoji-workstation/tree/54e9644/skills/nunu) 独立整理，保留绘制引擎和离线交互模板。
+从 xiaoji-workstation 的努努模块独立整理，保留绘制引擎和离线交互模板。
 
 Copyright 2026 wxynora · [Apache-2.0](LICENSE) · [NOTICE](NOTICE)
