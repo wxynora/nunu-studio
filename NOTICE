@@ -1,0 +1,7 @@
+Nunu
+Copyright 2026 wxynora
+
+Standalone distribution of the Nunu skill from wxynora/xiaoji-workstation
+(skills/nunu, revision 54e9644). The rendering modules and HTML template
+are unchanged. The guide and command-line entry point were adapted for
+standalone use. NumPy, Pillow and SciPy are installed separately.

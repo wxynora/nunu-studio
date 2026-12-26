@@ -1,0 +1,5 @@
+[
+  {"out":"nest.png","bag":"nest","hair":"#e8cd92","bangs":"air","cut":"bob","expression":"sleep"},
+  {"out":"bunny.png","bag":{"kind":"bunny","color":"#c9c3e6","accent":"#e0a24f"},"bangs":"curtain","cut":"wavy"},
+  {"out":"backpack.png","preset":"silver","bag":{"kind":"backpack","pins":["bear","star"]},"outfit":"sailor"}
+]

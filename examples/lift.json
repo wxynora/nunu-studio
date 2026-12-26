@@ -1,0 +1,12 @@
+[
+  {
+    "out": "lilac.gif", "width": 420, "preset": "silver",
+    "bangs": "fluffy", "tie": "twin", "hair_stitch": "satin",
+    "outfit": "varsity", "action": "lift"
+  },
+  {
+    "out": "lilac.html", "preset": "silver",
+    "bangs": "fluffy", "tie": "twin", "hair_stitch": "satin",
+    "outfit": "varsity"
+  }
+]

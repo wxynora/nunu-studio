@@ -1,0 +1,124 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>拎一拎努努</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#654650;background:#fff9f3;font:15px system-ui;min-height:100dvh;display:grid;place-content:center;justify-items:center;overflow:hidden}
+main{position:relative;touch-action:none;user-select:none;cursor:grab}
+main:active{cursor:grabbing}
+#doll,img{height:100%;position:absolute;top:0;left:0;pointer-events:none}
+#doll{width:100%}
+#ground{position:absolute;bottom:2%;left:22%;width:56%;height:5%;border-radius:50%;background:#bc817b33;filter:blur(6px)}
+button{font:inherit;padding:11px 30px;border:0;cursor:pointer;border-radius:40px;background:#834257;color:white}
+p{font-size:13px;letter-spacing:.08em;color:#856b72}
+</style>
+<main aria-label="按住拖动布偶"><div id="ground"></div><div id="doll"></div></main>
+<button>拎一下</button><p>按住带我走，松手轻轻放下</p>
+<script>
+const [cast,view]=/*PUPPET*/;
+const stage=document.querySelector('main'), doll=document.querySelector('#doll');
+const ground=document.querySelector('#ground');
+const pair=view.w>600;
+stage.style.aspectRatio=view.w+'/'+view.h;
+const tall=(view.rope?74:65)*view.w/view.h;
+stage.style.width=pair?'min(94vw,'+tall+'vh,820px)':'min(84vw,'+tall+'vh,540px)';
+doll.style.transformOrigin=view.hold[0]/view.w*100+'% '+view.hold[1]/view.h*100+'%';
+const tile=view.h/100;
+for(const part of cast){
+ const img=part.img=new Image(), [px,py]=part.pivot, [cx,cy]=view.lean;
+ img.src='data:image/png;base64,'+part.src;
+ img.style.width=600/view.w*100+'%';
+ img.style.transformOrigin=px/6+'% '+py/tile+'%';
+ // Lean around the head, whatever joint this picture turns on.
+ part.place=part.dx||part.dy||part.tilt?'translate('+(part.dx+cx-px)/6+'%,'+(part.dy+cy-py)/tile+'%) rotate('+-part.tilt+'deg) translate('+(px-cx)/6+'%,'+(py-cy)/tile+'%) ':'';
+ img.style.transform=part.place;
+ doll.append(img);
+}
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+const rest=()=>({x:0,v:0});
+const x=rest(),y=rest(),swing=rest(),limbs=[0,1].map(()=>({arm:rest(),leg:rest(),cloth:rest()}));
+const state=[x,y,swing,...limbs.flatMap(l=>[l.arm,l.leg,l.cloth])];
+let drag=null, demo=null, last=null, running=false;
+function spring(q,target,w,damping,dt,force=0){
+ const a=w*w*(target-q.x)-2*damping*w*q.v+force;
+ q.v+=dt*a; q.x+=q.v*dt;
+ return a;
+}
+function integrate(tx,ty,dt){
+ const ax=spring(x,tx,drag?24:13,.95,dt);
+ const ay=spring(y,ty,drag?22:14,.91,dt);
+ // Moving the suspension point accelerates the mass below it in the opposite direction.
+ const gravity=clamp(1-ay/18000,.55,1.45);
+ const angular=spring(swing,0,7.6*Math.sqrt(gravity*490/(490+view.rope)),.30,dt,ax/(320+view.rope));
+ const shoulder=ax-angular*(406+view.rope), hip=ax-angular*(490+view.rope);
+ limbs.forEach((l,i)=>{
+  const own=1-.09*i;
+  spring(l.arm,0,13*own,.39,dt,shoulder/150-angular);
+  spring(l.leg,0,10*own,.36,dt,hip/180-angular);
+  spring(l.cloth,0,8.5*own,.30,dt,hip/190-angular);
+ });
+}
+function draw(){
+ const gain=reduced.matches?0:1;
+ const angle=gain*(pair?.12:.20)*(view.rope?.7:1)*Math.tanh(swing.x/.20);
+ doll.style.transform='translate('+x.x/view.w*100+'%,'+y.x/view.h*100+'%) rotate('+angle+'rad)';
+ const lift=clamp(-y.x/100,0,1);
+ const fall=clamp(y.v/900,0,1);
+ for(const {name,img,place,doll:who,fixed} of cast){
+  if(fixed)continue;
+  const l=limbs[who];
+  let turn='';
+  if(name.endsWith('Arm')){
+   const inward=name==='leftArm'?-1:1;
+   turn='rotate('+(gain*(.19*Math.tanh(l.arm.x/.19)+inward*.11*lift))+'rad)';
+  }else if(name.endsWith('Foot'))turn='rotate('+(gain*.27*Math.tanh(l.leg.x/.27))+'rad)';
+  else if(name.startsWith('tie'))turn='rotate('+(gain*.2*Math.tanh(l.cloth.x/.2))+'rad)';
+  else if(name==='skirt')turn='scaleY('+(1-gain*.07*fall)+') skewX('+(-gain*.24*Math.tanh(l.cloth.x/.24))+'rad)';
+  if(turn)img.style.transform=place+turn;
+ }
+ ground.style.opacity=1-.65*lift;
+ ground.style.transform='scale('+(1-.28*lift)+')';
+}
+function tick(now){
+ let dt=Math.min(.08,(now-(last??now))/1000);last=now;
+ let tx=0,ty=0;
+ if(drag){tx=drag.x;ty=drag.y}
+ else if(demo!==null){
+  const u=(now-demo)/1000;
+  if(u>=1.12)demo=null;
+  else{
+   const rise=Math.min(1,u/.32,(1.12-u)/.34);
+   ty=-69*rise*rise*(3-2*rise);
+   tx=43*Math.sin(2*Math.PI*u/1.12)*rise;
+  }
+ }
+ while(dt>0){const h=Math.min(dt,1/120);integrate(tx,ty,h);dt-=h}
+ if(!drag && demo===null && state.every(q=>Math.abs(q.x)<.0004 && Math.abs(q.v)<.003)){
+  state.forEach(q=>Object.assign(q,rest()));last=null;running=false;draw();return;
+ }
+ draw();requestAnimationFrame(tick);
+}
+function wake(){if(!running){running=true;requestAnimationFrame(tick)}}
+function pickup(){demo=performance.now();wake()}
+document.querySelector('button').onclick=pickup;
+stage.onpointerdown=e=>{
+ if(drag||e.button!==0)return;
+ stage.setPointerCapture(e.pointerId);demo=null;
+ drag={id:e.pointerId,u:e.clientX,v:e.clientY,x0:x.x,y0:y.x,x:x.x,y:y.x-22,when:performance.now()};
+ wake();
+};
+stage.onpointermove=e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ const k=view.w/stage.clientWidth;
+ drag.x=clamp(drag.x0+(e.clientX-drag.u)*k,-110,110);
+ drag.y=clamp(drag.y0-22+(e.clientY-drag.v)*k,-145,32);
+};
+function release(e){
+ if(!drag||drag.id!==e.pointerId)return;
+ const tap=e.type==='pointerup' && performance.now()-drag.when<230 &&
+           Math.hypot(e.clientX-drag.u,e.clientY-drag.v)<5;
+ drag=null;if(tap)pickup();
+}
+stage.onlostpointercapture=stage.onpointercancel=stage.onpointerup=release;
+</script></html>
